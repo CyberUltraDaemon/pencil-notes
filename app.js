@@ -11,13 +11,15 @@ import { exportPdf, exportPng, safeName } from './exporter.js';
 import { makeBackup, readBackup, filesUsedBy } from './backup.js';
 import { newId, outline, polygonPath } from './ink.js';
 import { itemsBBox, makeTransform, transformItem, withLayout, fontOf, STICKY_COLORS, TAPE_COLORS, FONT_NAMES } from './items.js';
-import { Calculator, solveTyped } from './calc.js';
+import { Calculator, solveTyped, mathPreview } from './calc.js';
+import { neatenStructure } from './chem.js';
+import { suggestFor } from './glossary.js';
 import { recordingSupported, startRecording, openPlayer } from './audio.js';
 import { initStudy, showStudy, cardFromPicture } from './study.js';
 import {
   h, icon, clamp, same, toast, showBusy, busyText, hideBusy, fmtSize, dayFmt, when, plural, fmtTime,
   openPopover, placePopover, closePopover, togglePopover, popoverOpen, openMenu, seg, toggleRow, paletteNode,
-  dialog, dialogOpen, closeDialog, ask, promptText, askPassword, showFiles, canShareFiles, pickImage,
+  dialog, dialogOpen, closeDialog, ask, promptText, askPassword, showFiles, canShareFiles, pickImage, download,
 } from './ui.js';
 
 const APP_VERSION = '3.0';
@@ -48,6 +50,8 @@ S.penBy ||= {};            // colour and size kept for each pen type
 S.mathNotes ??= true;      // type "12 × 4 =" in a text box to get the answer
 S.solid ??= false;         // Reduce transparency
 S.trayPos ||= 'bottom';    // where the tool tray floats
+S.aiTray ??= true;         // Ask AI button in the tool tray
+S.suggest ??= true;        // suggestions above text boxes (A-level terms, maths answers)
 
 const ui = {
   library: $('#library'), editor: $('#editor'), shelf: $('#shelf'), empty: $('#empty'), banners: $('#banners'),
@@ -57,6 +61,7 @@ const ui = {
   pagesView: $('#pagesView'), grid: $('#pageGrid'), pvTabs: $('#pvTabs'), selBar: $('#selBar'),
   recPill: $('#recPill'), player: $('#player'), timer: $('#timer'), roPill: $('#roPill'), study: $('#studyView'),
   toolbar: $('#toolbar'), tray: $('#tray'), edMain: $('#edMain'), zoomWin: $('#zoomWin'), rulerBtn: $('#tbRuler'),
+  suggest: $('#suggest'),
 };
 
 const isAndroid = /Android/i.test(navigator.userAgent);
@@ -87,7 +92,8 @@ const editor = new Editor(
     toast,
     onOpenUrl: (url) => openUrl(url),
     onSeek: (t) => { if (player) { player.seek(t); player.play(); } },
-    onTextInput: (ta, ev) => mathInput(ta, ev),
+    onTextInput: (ta, ev) => textInput(ta, ev),
+    onCapture: (c) => openAITab(c),
     onLayout: () => measureInsets(),
   },
 );
@@ -136,8 +142,9 @@ function measureInsets() {
   if (ui.editor.hidden) return;
   const main = ui.edMain.getBoundingClientRect();
   if (!main.height) return;
-  const tb = ui.toolbar.getBoundingClientRect(), tr = ui.tray.getBoundingClientRect();
-  let top = tb.bottom - main.top, bottom = 10;
+  const focus = ui.editor.classList.contains('focus');
+  const tb = (focus ? $('#exitFull') : ui.toolbar).getBoundingClientRect(), tr = ui.tray.getBoundingClientRect();
+  let top = focus ? tb.top - main.top : tb.bottom - main.top, bottom = 10;
   if (S.trayPos === 'top') top = Math.max(top, tr.bottom - main.top);
   else bottom = main.bottom - tr.top;
   if (!ui.zoomWin.hidden) bottom = Math.max(bottom, main.bottom - ui.zoomWin.getBoundingClientRect().top);
@@ -761,6 +768,9 @@ function updateToolbar() {
     else if (b.dataset.tool === 'hl') b.style.setProperty('--c', S.hl.color);
   }
   for (const t of ['tape', 'laser']) document.querySelector(`#tray .gtool[data-tool="${t}"]`).hidden = S.tool !== t;
+  document.querySelector('#tray .gtool[data-tool="aicap"]').hidden = !S.aiTray && S.tool !== 'aicap';
+  if (!editor.editingText) ui.suggest.hidden = true;
+  requestAnimationFrame(placeLens);
   ui.rulerBtn.classList.toggle('on', !!editor.rulerOn);
   ui.rulerBtn.setAttribute('aria-pressed', !!editor.rulerOn);
   ui.undo.disabled = !editor.canUndo;
@@ -780,8 +790,17 @@ function switchPenStyle(st) {
   Object.assign(S.pen, { style: st, color: next.color, size: next.size });
   saveSettings(S);
 }
+// The glass bubble behind the chosen drawn tool slides from tool to tool.
+function placeLens() {
+  const lens = $('#trayLens'), b = document.querySelector('#tray .ptool.on');
+  if (!lens) return;
+  lens.classList.toggle('off', !b);
+  if (b) { lens.style.width = b.offsetWidth + 'px'; lens.style.transform = `translateX(${b.offsetLeft}px)`; }
+}
+
 function pickTool(b) {
   const t = b.dataset.tool, st = b.dataset.style;
+  if (t === 'aicap') { if (S.tool === 'aicap') { setTool(ai.prevTool || 'pen'); } else startCapture(); return; }
   if (t === 'pen' && st && (S.pen.style || 'fountain') !== st) {
     switchPenStyle(st);
     if (S.tool === 'pen') { closePopover(); updateToolbar(); return; }
@@ -989,7 +1008,9 @@ function insertMenu(anchor) {
 function extrasMenu(anchor) {
   if (!nb) return;
   openMenu(anchor, [
+    { icon: 'i-spark', label: 'Ask AI (circle what to ask about)', on: S.tool === 'aicap', run: () => startCapture() },
     { icon: 'i-calc', label: 'Calculator', on: calc.visible, run: () => calc.toggle() },
+    { icon: 'i-expand', label: 'Full screen (tools only)', on: ui.editor.classList.contains('focus'), run: () => toggleFocus() },
     { icon: 'i-ruler', label: 'Ruler', on: editor.rulerOn, run: () => toggleRuler() },
     { icon: 'i-zoom', label: 'Zoom window', on: editor.zoomWin.visible, run: () => { editor.zoomWin.toggle(); updateToolbar(); } },
     { icon: 'i-eye', label: 'Read-only mode', on: editor.readOnly, run: () => { editor.setReadOnly(!editor.readOnly); if (editor.readOnly) toast('Read only: the Pencil now scrolls, and taps follow links and open tape.'); } },
@@ -997,7 +1018,7 @@ function extrasMenu(anchor) {
     { icon: 'i-tape', label: 'Tape (hide and reveal)', on: S.tool === 'tape', run: () => setTool('tape') },
     { icon: 'i-laser', label: 'Laser pointer', on: S.tool === 'laser', run: () => setTool('laser') },
     '-',
-    { icon: 'i-spark', label: 'Ask AI about this page…', run: () => askAI() },
+    { icon: 'i-share', label: 'Share this page as a picture…', run: () => askAI() },
   ]);
 }
 
@@ -1226,6 +1247,9 @@ function selMoreMenu(anchor) {
     { icon: 'i-back2', label: 'Send to back', run: () => editor.restackSelection(false) },
     { icon: 'i-pages', label: 'Move to another page…', run: () => moveSelDialog() },
     { icon: 'i-lock', label: 'Lock in place', run: () => editor.lockSelection() },
+    '-',
+    { icon: 'i-hex', label: 'Neaten structure (chemistry)', run: () => neatenSelection() },
+    { icon: 'i-spark', label: 'Ask AI about this…', run: () => { const s = editor.sel, b = s && s.bbox; if (b) openAITab({ pi: s.pi, rect: [b[0] - 8, b[1] - 8, b[2] + 8, b[3] + 8].map((v, i) => clamp(v, 0, i % 2 ? nb.pages[s.pi].h : nb.pages[s.pi].w)), whole: false }); } },
   ]);
 }
 
@@ -1471,13 +1495,191 @@ function insertCalcText(text) {
   toast('Added to the page. Drag it where you want it.');
 }
 
-// Typing "=" after a sum in a text box writes the answer (Settings can turn it off).
-function mathInput(ta, ev) {
-  if (!S.mathNotes || !ev || !/^insert/.test(ev.inputType || '') || !ev.data || !ev.data.endsWith('=')) return;
+// Typing "=" after a sum in a text box writes the answer, whether it was
+// typed, written with Scribble or pasted (Settings can turn it off).
+function textInput(ta, ev) {
+  if (S.mathNotes && ev && /^insert/.test(ev.inputType || 'insertText') && ta.selectionStart === ta.selectionEnd) {
+    const at = ta.selectionStart, ans = solveTyped(ta.value, at, calc.deg);
+    if (ans) ta.setRangeText(ans, at, at, 'end');
+  }
+  updateSuggest(ta);
+}
+
+// The bar above a text box: the answer to the sum being typed, and ways to
+// carry on after an A-level term ("the use of auxins:").
+function updateSuggest(ta) {
+  const bar = ui.suggest;
+  if (!ta || !editor.editingText || ta.selectionStart !== ta.selectionEnd) { bar.hidden = true; return; }
+  const text = ta.value, at = ta.selectionStart;
+  const line = text.slice(text.lastIndexOf('\n', at - 1) + 1, at);
+  const gap = /\s$/.test(line) || !line ? '' : ' ';
+  const chips = [];
+  if (S.mathNotes) {
+    const ans = mathPreview(text, at, calc.deg);
+    if (ans) chips.push({ cls: 'math', label: '= ' + ans, add: gap + '= ' + ans });
+  }
+  const g = S.suggest ? suggestFor(line) : null;
+  if (g) for (const c of g.items) chips.push({ cls: '', label: c, add: (/[:\-=]\s*$|\s(is|are)\s*$/i.test(line) ? gap : gap + '– ') + c });
+  if (!chips.length) { bar.hidden = true; return; }
+  bar.replaceChildren(...chips.map((c) => h('button', {
+    class: 'sug ' + c.cls, type: 'button',
+    onpointerdown: (e) => { e.preventDefault(); insertInText(ta, c.add); },
+  }, c.label)), h('button', { class: 'sug-x', type: 'button', 'aria-label': 'Hide suggestions', onpointerdown: (e) => { e.preventDefault(); bar.hidden = true; } }, icon('i-x')));
+  bar.hidden = false;
+  const r = ta.getBoundingClientRect(), bw = bar.offsetWidth, bh = bar.offsetHeight;
+  let top = r.top - bh - 10;
+  if (top < editor.rect.top + editor.insets.top) top = r.bottom + 10;
+  bar.style.left = clamp(r.left, 10, Math.max(10, innerWidth - bw - 10)) + 'px';
+  bar.style.top = clamp(top, 10, Math.max(10, innerHeight - bh - 10)) + 'px';
+}
+function insertInText(ta, add) {
   const at = ta.selectionStart;
-  if (at !== ta.selectionEnd) return;
-  const ans = solveTyped(ta.value, at, calc.deg);
-  if (ans) ta.setRangeText(ans, at, at, 'end');
+  ta.setRangeText(add, at, ta.selectionEnd, 'end');
+  ta.focus();
+  ta.dispatchEvent(new Event('input'));
+}
+
+// ------------------------------------------------------------------ chemistry
+
+function neatenSelection() {
+  const res = neatenStructure(editor.selectionItems);
+  if (!res) { toast('No structure found. Draw bonds as straight lines and write atom letters a little smaller than the bonds.', 5000); return; }
+  editor.replaceSelection(res.items);
+  toast(`Neatened ${plural(res.bonds, 'bond', 'bonds')}${res.rings ? ` and ${plural(res.rings, 'ring', 'rings')}` : ''}. Undo puts it back.`);
+}
+
+// ------------------------------------------------------------------ Ask AI tab
+
+// The part of the page to ask about goes to the Claude app (or another AI
+// app) through the share sheet, with a question ready to go. Free.
+const AI_PROMPTS = [
+  ['Explain this', 'Explain this to me at A-level standard, step by step, in simple words.'],
+  ['Check my working', 'Check my working in this picture. Point out any mistakes and show the correct method.'],
+  ['Continue my sentence', 'Continue my handwritten sentence in this picture with an accurate A-level answer. Give 3 different ways to finish it.'],
+  ['Suggest answers', 'Suggest model answers to the question in this picture at A-level standard, with the key points an examiner looks for.'],
+  ['Solve step by step', 'Solve this step by step, explaining each step.'],
+  ['Make flashcards', 'Make 5 revision flashcards (question and answer) from this.'],
+];
+const ai = { el: $('#aiTab'), file: null, url: null, prompt: AI_PROMPTS[0][1], prevTool: null, busy: false };
+
+function startCapture() {
+  if (!nb) return;
+  if (S.tool !== 'aicap') ai.prevTool = S.tool;
+  setTool('aicap');
+  toast('Circle or highlight what you want to ask about. A tap takes everything on screen.');
+}
+
+async function captureFile(pi, rect, whole) {
+  const m = nb.pages[pi], w = rect[2] - rect[0], hh = rect[3] - rect[1];
+  const k = Math.min(3, 1600 / Math.max(w, hh));
+  const page = await renderPageCanvas(m, await editor.strokesOf(m.id), k);
+  const out = document.createElement('canvas');
+  out.width = Math.max(1, Math.round(w * k));
+  out.height = Math.max(1, Math.round(hh * k));
+  out.getContext('2d').drawImage(page, rect[0] * k, rect[1] * k, w * k, hh * k, 0, 0, out.width, out.height);
+  page.width = page.height = 0;
+  const blob = await canvasBlob(out, 'image/png');
+  out.width = out.height = 0;
+  return new File([blob], `${safeName(nb.title)} - page ${pi + 1}${whole ? '' : ' (part)'}.png`, { type: 'image/png' });
+}
+
+async function openAITab(cap) {
+  if (!nb) return;
+  if (S.tool === 'aicap') setTool(ai.prevTool && ai.prevTool !== 'aicap' ? ai.prevTool : 'pen');
+  ai.busy = true;
+  renderAITab();
+  try {
+    const f = await captureFile(cap.pi, cap.rect, cap.whole);
+    if (ai.url) URL.revokeObjectURL(ai.url);
+    ai.file = f;
+    ai.url = URL.createObjectURL(f);
+  } catch (e) {
+    toast('That part of the page could not be prepared.');
+  }
+  ai.busy = false;
+  renderAITab();
+}
+
+function closeAITab() {
+  ai.el.hidden = true;
+  if (ai.url) URL.revokeObjectURL(ai.url);
+  ai.url = null;
+  ai.file = null;
+  measureInsets();
+}
+
+function renderAITab() {
+  const el = ai.el;
+  const q = h('textarea', { class: 'ai-q', rows: 2, 'aria-label': 'Your question' });
+  q.value = ai.prompt;
+  q.addEventListener('input', () => { ai.prompt = q.value; });
+  const shot = ai.busy
+    ? h('div', { class: 'ai-shot loading' }, h('div', { class: 'spinner' }))
+    : ai.url ? h('div', { class: 'ai-shot' }, h('img', { src: ai.url, alt: 'The part of the page you chose' })) : h('div', { class: 'ai-shot empty', text: 'Circle or highlight part of the page with the Pencil.' });
+  el.replaceChildren(
+    h('header', { class: 'ai-head' },
+      h('span', { class: 'ai-title' }, icon('i-spark'), 'Ask AI'),
+      h('button', { class: 'tb', type: 'button', 'aria-label': 'Close', onclick: closeAITab }, icon('i-x'))),
+    shot,
+    h('div', { class: 'ai-prompts' }, AI_PROMPTS.map(([label, text]) => h('button', {
+      class: 'chip' + (ai.prompt === text ? ' on' : ''), type: 'button',
+      onclick: () => { ai.prompt = text; renderAITab(); },
+    }, label))),
+    q,
+    h('div', { class: 'ai-go' },
+      h('button', { class: 'btn primary', type: 'button', disabled: !ai.file, onclick: () => aiShare() }, icon('i-share'), 'Ask Claude…'),
+      h('button', { class: 'btn', type: 'button', disabled: !ai.file, onclick: () => aiCopyPicture() }, icon('i-copy'), 'Copy picture'),
+      h('button', { class: 'btn', type: 'button', onclick: () => aiCopyQuestion() }, 'Copy question')),
+    h('div', { class: 'ai-row' },
+      h('button', { class: 'chip', type: 'button', onclick: () => startCapture() }, icon('i-lasso'), 'Circle again'),
+      h('button', { class: 'chip', type: 'button', onclick: () => openAITab({ pi: editor.current, rect: editor.visibleRect(editor.current), whole: true }) }, icon('i-paper'), 'Whole page')),
+    h('p', { class: 'ai-tip', text: 'Ask Claude… opens the share sheet: choose the Claude app. Tip: keep Claude beside your notes in Slide Over (drag it from the Dock onto this side of the screen), then copy and paste.' }));
+  el.hidden = false;
+}
+
+function aiShare() {
+  if (!ai.file) return;
+  const data = { files: [ai.file], text: ai.prompt };
+  let go = null;
+  if (navigator.canShare && navigator.canShare(data)) go = navigator.share(data);
+  else if (canShareFiles([ai.file])) go = navigator.share({ files: [ai.file] });
+  if (!go) { download(ai.file); toast('Picture saved. Add it to the Claude app with your question.'); return; }
+  go.catch((e) => { if (e && e.name !== 'AbortError') toast('Sharing did not work. Try Copy picture instead.'); });
+}
+async function aiCopyPicture() {
+  try {
+    await navigator.clipboard.write([new ClipboardItem({ 'image/png': ai.file })]);
+    toast('Picture copied. Paste it into Claude.');
+  } catch (e) { toast('Copying pictures is not allowed here. Use Ask Claude… instead.'); }
+}
+async function aiCopyQuestion() {
+  try { await navigator.clipboard.writeText(ai.prompt); toast('Question copied.'); } catch (e) { toast('Copying is not allowed here.'); }
+}
+
+// ------------------------------------------------------------------ full screen
+
+// Hides the bars so only the tool tray shows (and goes truly full screen in a
+// Safari tab; the Home Screen app is full screen already).
+let fsByUs = false;
+function toggleFocus(on = !ui.editor.classList.contains('focus')) {
+  ui.editor.classList.toggle('focus', on);
+  closePopover();
+  const d = document, el = d.documentElement, isFs = () => !!(d.fullscreenElement || d.webkitFullscreenElement);
+  try {
+    if (on && !standalone && !isFs()) {
+      const r = (el.requestFullscreen || el.webkitRequestFullscreen)?.call(el);
+      fsByUs = true;
+      if (r && r.catch) r.catch(() => { fsByUs = false; });
+    } else if (!on && fsByUs && isFs()) {
+      fsByUs = false;
+      (d.exitFullscreen || d.webkitExitFullscreen)?.call(d);
+    }
+  } catch (e) { /* not available */ }
+  measureInsets();
+  setTimeout(measureInsets, 480);
+}
+for (const ev of ['fullscreenchange', 'webkitfullscreenchange']) {
+  document.addEventListener(ev, () => { if (fsByUs && !(document.fullscreenElement || document.webkitFullscreenElement)) { fsByUs = false; toggleFocus(false); } });
 }
 
 // ------------------------------------------------------------------ timer
@@ -1934,6 +2136,8 @@ async function settingsDialog() {
     toggleRow('Scribble to erase', 'Scribble back and forth over writing with the pen to rub it out.', S.scribbleErase, (v) => { S.scribbleErase = v; saveSettings(S); }),
     toggleRow('Two-finger tap to undo', 'And a three-finger tap to redo.', S.tapUndo, (v) => { S.tapUndo = v; saveSettings(S); }),
     toggleRow('Solve maths in text boxes', 'Type a sum and = (like 12 × 4 =) and the answer appears. A line like rent = 1200 names a value for the lines below.', S.mathNotes, (v) => { S.mathNotes = v; saveSettings(S); }),
+    toggleRow('Suggestions in text boxes', 'Ways to carry on after A-level terms in biology, chemistry and maths (like “the use of auxins:”).', S.suggest, (v) => { S.suggest = v; saveSettings(S); }),
+    toggleRow('Ask AI button in the tool tray', 'Circle or highlight part of a page with the Pencil and ask the Claude app about it.', S.aiTray, (v) => { S.aiTray = v; saveSettings(S); updateToolbar(); }),
     h('div', { class: 'flabel', text: 'Storage', style: 'margin-top:12px' }),
     h('p', { class: 'store-line', text: storageText(info) }),
     h('p', { class: 'about', text: `Pencil Notes ${APP_VERSION}. Your notes are stored only in this app on this device. It includes PDF.js (Apache License 2.0) and pdf-lib (MIT License); their licence files are in the lib folder.` }));
@@ -1981,7 +2185,23 @@ function bind() {
   ui.title.onclick = () => nb && renameNotebook(nb);
   for (const b of document.querySelectorAll('#tray .tool')) b.onclick = (e) => pickTool(e.currentTarget);
   ui.rulerBtn.onclick = () => toggleRuler();
-  for (const el of [ui.toolbar, ui.tray, ui.selBar, $('#calc')]) guardChrome(el);
+  $('#tbFull').onclick = () => toggleFocus(true);
+  $('#exitFull').onclick = () => toggleFocus(false);
+  // Liquid Glass: the light on glass follows the Pencil or finger.
+  let glowRaf = 0, glowEl = null, glowAt = null;
+  document.addEventListener('pointermove', (e) => {
+    const el = e.target && e.target.closest ? e.target.closest('.glass, .popover, .sel-bar, .ai-tab') : null;
+    if (!el) return;
+    glowEl = el;
+    glowAt = [e.clientX, e.clientY];
+    if (!glowRaf) glowRaf = requestAnimationFrame(() => {
+      glowRaf = 0;
+      const r = glowEl.getBoundingClientRect();
+      glowEl.style.setProperty('--gx', (((glowAt[0] - r.left) / r.width) * 100).toFixed(1) + '%');
+      glowEl.style.setProperty('--gy', (((glowAt[1] - r.top) / r.height) * 100).toFixed(1) + '%');
+    });
+  }, { passive: true });
+  for (const el of [ui.toolbar, ui.tray, ui.selBar, $('#calc'), ai.el, $('#exitFull')]) guardChrome(el);
   if (window.ResizeObserver) { const ro = new ResizeObserver(() => measureInsets()); for (const el of [ui.toolbar, ui.tray, ui.zoomWin]) ro.observe(el); }
   window.addEventListener('resize', () => measureInsets());
   ui.undo.onclick = () => editor.undo();
@@ -2050,6 +2270,8 @@ function onKey(e) {
   const tools = { p: 'pen', h: 'hl', e: 'eraser', l: 'lasso', s: 'shape', t: 'text', k: 'tape', '1': 'pen', '2': 'hl', '3': 'eraser', '4': 'lasso' };
   if (tools[k]) { setTool(tools[k]); return; }
   if (k === 'r') { toggleRuler(); return; }
+  if (k === 'f') { toggleFocus(); return; }
+  if (k === 'a') { startCapture(); return; }
   if ((e.key === 'Delete' || e.key === 'Backspace') && editor.hasSelection) { e.preventDefault(); editor.deleteSelection(); return; }
   if (e.key === 'PageDown') { e.preventDefault(); editor.scrollToPage(Math.min(nb.pages.length - 1, editor.current + 1), true); }
   if (e.key === 'PageUp') { e.preventDefault(); editor.scrollToPage(Math.max(0, editor.current - 1), true); }
@@ -2094,4 +2316,5 @@ window.pencilApp = {
   exportPdf, readBackup, makeBackup, restoreFromFile, openPages, closePages, quickNote, newWhiteboard,
   saveSticker, stickerPanel, beginRecording, stopRecording, playRecording, toggleTimer, askAI,
   backupNotebooks, makeFlashcard, cleanupFiles, calc, measureInsets, insertCalcText, applyTheme, settingsDialog,
+  startCapture, openAITab, toggleFocus, neatenSelection, updateSuggest,
 };

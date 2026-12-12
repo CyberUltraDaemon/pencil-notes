@@ -187,14 +187,11 @@ export function fmtNum(v, group = true) {
   return s.replace(/^-/, '−');
 }
 
-// For "type = to solve" in text boxes: when the user has just typed "=" at the
-// end of a line of maths, returns the answer to put after it, else null.
-// Earlier lines such as "rent = 1200" name values that later lines can use.
-export function solveTyped(text, caret, deg = true) {
-  if (text[caret - 1] !== '=' || text[caret - 2] === '=') return null;
-  if (!/^[ \t]*(\n|$)/.test(text.slice(caret))) return null;
-  const start = text.lastIndexOf('\n', caret - 2) + 1;
-  const line = text.slice(start, caret - 1);
+// The value of the maths on one line of a text box (up to `end`), using
+// values named on earlier lines ("rent = 1200"). Null when it isn't a sum.
+function lineValue(text, end, deg) {
+  const start = text.lastIndexOf('\n', end - 1) + 1;
+  const line = text.slice(start, end);
   const parts = line.split('=');
   let src = parts[parts.length - 1];
   if (src.includes(':')) src = src.slice(src.lastIndexOf(':') + 1); // "Shopping: 3 × 4.50 ="
@@ -202,7 +199,7 @@ export function solveTyped(text, caret, deg = true) {
   if (!src || src.length > 240) return null;
   const vars = {};
   for (const l of text.slice(0, start).split('\n')) {
-    const m = /^\s*([A-Za-z_À-ÖØ-öø-ɏ][\wÀ-ÖØ-öø-ɏ]*)\s*=\s*([^=]+?)\s*(?:=.*)?$/.exec(l);
+    const m = /^\s*([A-Za-z_\u00C0-\u00D6\u00D8-\u00F6\u00F8-\u024F][\w\u00C0-\u00D6\u00D8-\u00F6\u00F8-\u024F]*)\s*=\s*([^=]+?)\s*(?:=.*)?$/.exec(l);
     if (!m || has(FN, m[1]) || has(CONST, m[1])) continue;
     try { const v = evaluate(m[2], { deg, vars }); if (Number.isFinite(v)) vars[m[1]] = v; } catch (e) { /* not maths */ }
   }
@@ -211,8 +208,25 @@ export function solveTyped(text, caret, deg = true) {
   if (tree.k === 'num' || (tree.k === 'neg' && tree.a.k === 'num')) return null; // a plain number
   let v;
   try { v = ev(tree, { deg, vars }); } catch (e) { return null; }
-  if (!Number.isFinite(v)) return null;
-  return (/\s$/.test(line) ? ' ' : '') + fmtNum(v);
+  return Number.isFinite(v) ? { v, line } : null;
+}
+
+// For "type = to solve" in text boxes: when the line before the caret ends
+// with "=" (typed, written with Scribble or pasted), returns the answer to put
+// after it, else null.
+export function solveTyped(text, caret, deg = true) {
+  if (text[caret - 1] !== '=' || text[caret - 2] === '=') return null;
+  if (!/^[ \t]*(\n|$)/.test(text.slice(caret))) return null;
+  const r = lineValue(text, caret - 1, deg);
+  return r ? (/\s$/.test(r.line) ? ' ' : '') + fmtNum(r.v) : null;
+}
+
+// The answer so far for the maths before the caret (shown above the text box).
+export function mathPreview(text, caret, deg = true) {
+  const start = text.lastIndexOf('\n', caret - 1) + 1;
+  if (/=\s*$/.test(text.slice(start, caret))) return null;
+  const r = lineValue(text, caret, deg);
+  return r ? fmtNum(r.v) : null;
 }
 
 // ------------------------------------------------------------------ the panel

@@ -1,10 +1,10 @@
 // Offline support. Bump VERSION whenever any app file changes so iPads update.
-const VERSION = 'pencil-notes-v3';
+const VERSION = 'pencil-notes-v4';
 const CORE = [
   './', './index.html', './styles.css', './manifest.webmanifest',
   './app.js', './editor.js', './ink.js', './paper.js', './store.js', './pdfdocs.js',
   './pagerender.js', './exporter.js', './backup.js', './items.js', './shapes.js', './zoomwin.js',
-  './ui.js', './audio.js', './study.js', './calc.js',
+  './ui.js', './audio.js', './study.js', './calc.js', './chem.js', './glossary.js',
   './icons/favicon.svg', './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png', './icons/apple-touch-icon.png',
   './lib/pdfjs/pdf.min.js', './lib/pdfjs/pdf.worker.min.js', './lib/pdf-lib/pdf-lib.esm.min.js',
 ];

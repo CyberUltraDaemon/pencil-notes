@@ -62,6 +62,7 @@ export class Editor {
     this.touches = new Map(); this.gesture = null; this.ignored = new Set();
     this.penId = null; this.penIsTouch = false; this.penUpAt = 0;
     this.live = null; this.erase = null; this.lasso = null; this.sel = null; this.drag = null;
+    this.capture = null; this.flash = null; // Ask AI: the loop drawn round what to ask about
     this.tapeDraft = null; this.textTap = null; this.textEdit = null; this.laser = [];
     this.addTap = null; this.hover = null; this.clipboard = null; this.pickColor = null;
     this.ruler = null; this.rulerGesture = null; this.boxDrag = null;
@@ -292,6 +293,8 @@ export class Editor {
       this.eraseTo(lx, ly);
     } else if (tool === 'lasso') {
       this.lasso = { pi, pts: [lx, ly], sx, sy };
+    } else if (tool === 'aicap') {
+      this.capture = { pi, pts: [lx, ly], sx, sy };
     } else if (tool === 'tape') {
       this.tapeDraft = { pi, x0: lx, y0: ly, x1: lx, y1: ly, sx, sy };
     } else if (tool === 'laser') {
@@ -336,6 +339,7 @@ export class Editor {
     if (this.live) return this.live.pi;
     if (this.erase) return this.erase.pi;
     if (this.lasso) return this.lasso.pi;
+    if (this.capture) return this.capture.pi;
     if (this.tapeDraft) return this.tapeDraft.pi;
     if (this.textTap) return this.textTap.pi;
     return null;
@@ -361,8 +365,8 @@ export class Editor {
       return;
     }
     if (this.erase) { this.eraseTo(x, y); return; }
-    if (this.lasso) {
-      const a = this.lasso.pts, n = a.length;
+    if (this.lasso || this.capture) {
+      const a = (this.lasso || this.capture).pts, n = a.length;
       if (Math.hypot(x - a[n - 2], y - a[n - 1]) >= 2.5 / this.toolScale()) a.push(x, y);
       return;
     }
@@ -396,6 +400,7 @@ export class Editor {
     if (this.live) this.finishStroke();
     else if (this.erase) this.finishErase();
     else if (this.lasso) this.finishLasso(e);
+    else if (this.capture) this.finishCapture(e, cancelled);
     else if (this.drag) this.endDrag();
     else if (this.tapeDraft) this.finishTape();
     else if (this.textTap) {
@@ -427,6 +432,7 @@ export class Editor {
     }
     this.live = null;
     this.lasso = null;
+    this.capture = null;
     this.tapeDraft = null;
     this.textTap = null;
     this.addTap = null;
@@ -567,6 +573,43 @@ export class Editor {
     this.erase = null;
     const now = this.ink.get(E.id);
     if (E.before && now && now !== E.before) this.pushUndo({ changes: [{ pageId: E.id, before: E.before, after: now }] });
+  }
+
+  // Ask AI: the part of the page the pen circled or highlighted (a tap means
+  // the whole visible part). The app turns it into a picture.
+  finishCapture(e, cancelled) {
+    const C = this.capture;
+    this.capture = null;
+    const p = C && this.pages[C.pi];
+    if (!p || cancelled) return;
+    const a = C.pts;
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    for (let i = 0; i + 1 < a.length; i += 2) { x0 = Math.min(x0, a[i]); y0 = Math.min(y0, a[i + 1]); x1 = Math.max(x1, a[i]); y1 = Math.max(y1, a[i + 1]); }
+    const z = this.toolScale(), whole = (x1 - x0) * z < 16 && (y1 - y0) * z < 16;
+    let r;
+    if (whole) r = this.visibleRect(C.pi);
+    else {
+      // A quick highlight over one line still takes in the whole line of writing.
+      const pad = 10, padY = Math.max(pad, (30 - (y1 - y0)) / 2 + pad);
+      r = [x0 - pad, y0 - padY, x1 + pad, y1 + padY];
+    }
+    r = [clamp(r[0], 0, p.meta.w), clamp(r[1], 0, p.meta.h), clamp(r[2], 0, p.meta.w), clamp(r[3], 0, p.meta.h)];
+    if (r[2] - r[0] < 4 || r[3] - r[1] < 4) return;
+    this.flash = { pi: C.pi, r, t: performance.now() };
+    const tick = () => { this.invalidate('wet'); if (this.flash && performance.now() - this.flash.t < 900) requestAnimationFrame(tick); else this.flash = null; };
+    requestAnimationFrame(tick);
+    this.hooks.onCapture?.({ pi: C.pi, rect: r, whole });
+  }
+
+  // Swaps the selection for new items in one step (one undo), and selects them.
+  replaceSelection(items) {
+    const s = this.sel;
+    if (!s || !items.length) return;
+    this.commitSelTransform();
+    const arr = this.ink.get(s.pageId) || [];
+    this.sel = null;
+    this.commit(s.pageId, arr.filter((st) => !s.ids.has(st.id)).concat(items));
+    this.setSelection(s.pi, items);
   }
 
   finishLasso(e) {
@@ -1811,6 +1854,42 @@ export class Editor {
       ctx.strokeStyle = accent;
       ctx.stroke();
       ctx.setLineDash([]);
+    }
+    if (this.capture || this.flash) {
+      // The Ask AI loop glows in Apple-like rainbow colours.
+      const C = this.capture, F = this.flash;
+      const p = this.pages[(C || F).pi];
+      this.pageTransform(ctx, p, px, z);
+      let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+      if (C) for (let i = 0; i + 1 < C.pts.length; i += 2) { x0 = Math.min(x0, C.pts[i]); y0 = Math.min(y0, C.pts[i + 1]); x1 = Math.max(x1, C.pts[i]); y1 = Math.max(y1, C.pts[i + 1]); }
+      else [x0, y0, x1, y1] = F.r;
+      const g = ctx.createLinearGradient(x0, y0, Math.max(x1, x0 + 1), Math.max(y1, y0 + 1));
+      ['#3d8bff', '#a35cff', '#ff4f9a', '#ff9f3d', '#34c7f0'].forEach((c, i) => g.addColorStop(i / 4, c));
+      ctx.save();
+      ctx.lineJoin = ctx.lineCap = 'round';
+      if (C) {
+        const a = C.pts;
+        ctx.beginPath();
+        ctx.moveTo(a[0], a[1]);
+        for (let i = 2; i + 1 < a.length; i += 2) ctx.lineTo(a[i], a[i + 1]);
+        ctx.strokeStyle = g;
+        ctx.globalAlpha = 0.28;
+        ctx.lineWidth = 12 / z;
+        ctx.stroke();
+        ctx.globalAlpha = 1;
+        ctx.lineWidth = 3.2 / z;
+        ctx.stroke();
+      } else {
+        const k = Math.min(1, (performance.now() - F.t) / 900);
+        ctx.globalAlpha = 1 - k;
+        ctx.strokeStyle = g;
+        ctx.lineWidth = (3 + 6 * (1 - k)) / z;
+        const r = 10 / z;
+        ctx.beginPath();
+        ctx.roundRect ? ctx.roundRect(x0, y0, x1 - x0, y1 - y0, r) : ctx.rect(x0, y0, x1 - x0, y1 - y0);
+        ctx.stroke();
+      }
+      ctx.restore();
     }
     if (this.erase && this.erase.cur) {
       const p = this.pages[this.erase.pi];

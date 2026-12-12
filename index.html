@@ -98,6 +98,9 @@
     <symbol id="i-paper" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3.2" width="14" height="17.6" rx="2.2"/><path d="M8.5 8.5h7M8.5 12h7M8.5 15.5h4.5"/></g></symbol>
     <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15.5 15.5L21 21" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
     <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2.5L5 13.5h6l-1 8 8-11h-6z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+    <symbol id="i-hex" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 2.8l8 4.6v9.2l-8 4.6-8-4.6V7.4z"/><circle cx="12" cy="12" r="4.2"/></g></symbol>
+    <symbol id="i-expand" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h5.5v5.5M20 4l-6.5 6.5M9.5 20H4v-5.5M4 20l6.5-6.5"/></g></symbol>
+    <symbol id="i-shrink" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M19.5 10h-5.5V4.5M14 10l6.5-6.5M4.5 14H10v5.5M10 14l-6.5 6.5"/></g></symbol>
     <symbol id="i-aa" viewBox="0 0 24 24"><text x="12" y="17.4" text-anchor="middle" font-size="14.5" font-weight="600" font-family="-apple-system, BlinkMacSystemFont, system-ui, sans-serif" fill="currentColor">Aa</text></symbol>
     <symbol id="i-calc" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="5" y="2.8" width="14" height="18.4" rx="3.2"/><rect x="8" y="5.8" width="8" height="3.6" rx="1"/></g><g fill="currentColor"><circle cx="9" cy="13" r="1.15"/><circle cx="12" cy="13" r="1.15"/><circle cx="15" cy="13" r="1.15"/><circle cx="9" cy="17" r="1.15"/><circle cx="12" cy="17" r="1.15"/><circle cx="15" cy="17" r="1.15"/></g></symbol>
     <symbol id="i-history" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3"/><path d="M4.2 4v4.4h4.4"/><path d="M12 8.2V12l2.6 1.8"/></g></symbol>
@@ -212,6 +215,7 @@
       <div class="cap glass">
         <button class="tb" id="tbBack" aria-label="Back to notebooks" title="Notebooks"><svg class="ic"><use href="#i-back"/></svg></button>
         <button class="tb" id="tbPages" aria-label="Pages" title="Pages"><svg class="ic"><use href="#i-pages"/></svg></button>
+        <button class="tb" id="tbFull" aria-label="Full screen: only the tools" title="Full screen (F)"><svg class="ic"><use href="#i-expand"/></svg></button>
       </div>
     </div>
     <div class="cap glass tb-center">
@@ -231,7 +235,9 @@
     </div>
   </header>
 
+  <button class="exit-full glass round-btn" id="exitFull" aria-label="Show the bars again" title="Leave full screen (F)"><svg class="ic"><use href="#i-shrink"/></svg></button>
   <nav class="tray glass chrome" id="tray" aria-label="Tools">
+    <span class="tray-lens off" id="trayLens" aria-hidden="true"></span>
     <div class="tools" role="radiogroup" aria-label="Writing tools">
       <button class="tool ptool" data-tool="pen" data-style="ball" role="radio" aria-label="Pen" title="Pen (P)"><svg class="art"><use href="#t-ball"/></svg></button>
       <button class="tool ptool" data-tool="pen" data-style="fountain" role="radio" aria-label="Fountain pen" title="Fountain pen"><svg class="art"><use href="#t-fountain"/></svg></button>
@@ -248,6 +254,7 @@
       <button class="tool gtool" data-tool="text" role="radio" aria-label="Text" title="Text (T)"><svg class="ic"><use href="#i-aa"/></svg></button>
       <button class="tool gtool" data-tool="tape" role="radio" aria-label="Tape" title="Tape (K)" hidden><svg class="ic"><use href="#i-tape"/></svg></button>
       <button class="tool gtool" data-tool="laser" role="radio" aria-label="Laser pointer" title="Laser pointer" hidden><svg class="ic"><use href="#i-laser"/></svg></button>
+      <button class="tool gtool ai" data-tool="aicap" role="radio" aria-label="Ask AI: circle or highlight what to ask about" title="Ask AI (A)"><svg class="ic"><use href="#i-spark"/></svg></button>
     </div>
     <span class="tray-sep"></span>
     <div class="opts" id="opts"></div>
@@ -271,6 +278,8 @@
 </section>
 
 <div id="calc" class="calc" hidden></div>
+<aside id="aiTab" class="ai-tab" aria-label="Ask AI" hidden></aside>
+<div id="suggest" class="suggest" role="toolbar" aria-label="Suggestions" hidden></div>
 <div id="popover" class="popover" hidden></div>
 <div id="scrim" class="scrim" hidden></div>
 <div id="dialog" class="dialog" role="dialog" aria-modal="true" hidden></div>
