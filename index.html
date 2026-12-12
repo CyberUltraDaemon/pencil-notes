@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
+<title>Pencil Notes</title>
+<meta name="description" content="Handwritten notes for iPad and Apple Pencil: notebooks, writing on PDFs, export to PDF. Works offline; your notes stay on your device.">
+<meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Pencil Notes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="icons/icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <!-- Shading for the drawn tools in the tool tray. -->
+    <linearGradient id="g-body" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#cfd0d7"/><stop offset="0.16" stop-color="#ffffff"/><stop offset="0.55" stop-color="#f2f2f5"/><stop offset="1" stop-color="#b9bac2"/></linearGradient>
+    <linearGradient id="g-steel" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#7f828b"/><stop offset="0.3" stop-color="#eceef2"/><stop offset="0.62" stop-color="#b4b7bf"/><stop offset="1" stop-color="#70737b"/></linearGradient>
+    <linearGradient id="g-cone" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#b9bbc3"/><stop offset="0.35" stop-color="#f7f7f9"/><stop offset="1" stop-color="#9c9ea7"/></linearGradient>
+    <linearGradient id="g-dark" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#151517"/><stop offset="0.35" stop-color="#4b4b52"/><stop offset="1" stop-color="#0e0e10"/></linearGradient>
+    <linearGradient id="g-wood" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#d29f5c"/><stop offset="0.4" stop-color="#f7dcab"/><stop offset="1" stop-color="#be8848"/></linearGradient>
+    <linearGradient id="g-pink" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#e38799"/><stop offset="0.35" stop-color="#ffc6d1"/><stop offset="1" stop-color="#d27689"/></linearGradient>
+    <linearGradient id="g-shine" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#000" stop-opacity="0.2"/><stop offset="0.3" stop-color="#fff" stop-opacity="0.5"/><stop offset="0.62" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity="0.25"/></linearGradient>
+    <linearGradient id="g-ruler" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#e2e6ee"/><stop offset="0.5" stop-color="#fcfdff"/><stop offset="1" stop-color="#cfd4de"/></linearGradient>
+    <!-- Drawn tools (30 x 92, tip at the top; --c is the tool's colour). -->
+    <symbol id="t-ball" viewBox="0 0 30 92"><path d="M6 34L12.6 9.6Q15 6.4 17.4 9.6L24 34z" fill="url(#g-cone)"/><path d="M13.3 9.2L15 4.2l1.7 5z" fill="url(#g-steel)"/><circle cx="15" cy="4.4" r="1.35" style="fill:var(--c,#1c1c1e)"/><rect x="6" y="33" width="18" height="60" rx="2" fill="url(#g-body)"/><rect x="6" y="40" width="18" height="6" style="fill:var(--c,#1c1c1e)"/><rect x="6" y="40" width="18" height="6" fill="url(#g-shine)"/></symbol>
+    <symbol id="t-fountain" viewBox="0 0 30 92"><path d="M10.2 25.5C10.2 17 13 10 15 3.4c2 6.6 4.8 13.6 4.8 22.1z" fill="url(#g-steel)"/><path d="M15 9v10" stroke="#34353a" stroke-width=".9" stroke-linecap="round"/><circle cx="15" cy="19.8" r="1.35" fill="#34353a"/><path d="M14.05 6.3L15 3.4l.95 2.9z" style="fill:var(--c,#1c1c1e)"/><path d="M7.4 36.5l2.2-12h10.8l2.2 12z" fill="url(#g-dark)"/><rect x="6" y="35.5" width="18" height="57.5" rx="2" fill="url(#g-body)"/><rect x="6" y="41" width="18" height="2.4" fill="url(#g-steel)"/><rect x="6" y="44.6" width="18" height="6" style="fill:var(--c,#1c1c1e)"/><rect x="6" y="44.6" width="18" height="6" fill="url(#g-shine)"/></symbol>
+    <symbol id="t-brush" viewBox="0 0 30 92"><path d="M10.3 27.5C9.5 19 12 10.5 15 2.4c3 8.1 5.5 16.6 4.7 25.1z" style="fill:var(--c,#1c1c1e)"/><path d="M10.3 27.5C9.5 19 12 10.5 15 2.4c3 8.1 5.5 16.6 4.7 25.1z" fill="url(#g-shine)"/><path d="M9 40.5l1-14h10l1 14z" fill="url(#g-steel)"/><path d="M10 30h10M9.8 33h10.4" stroke="#6f727a" stroke-width=".6" opacity=".6"/><rect x="8" y="39.5" width="14" height="53.5" rx="2" fill="url(#g-body)"/><rect x="8" y="46" width="14" height="5" style="fill:var(--c,#1c1c1e)"/><rect x="8" y="46" width="14" height="5" fill="url(#g-shine)"/></symbol>
+    <symbol id="t-pencil" viewBox="0 0 30 92"><path d="M6 33L15 6l9 27z" fill="url(#g-wood)"/><path d="M12.35 13.9L15 6l2.65 7.9q-2.65 1.3-5.3 0z" style="fill:var(--c,#1c1c1e)"/><path d="M6 33q1.5-2.4 3 0t3 0 3 0 3 0 3 0 3 0v1.2H6z" fill="url(#g-body)"/><rect x="6" y="34" width="18" height="59" fill="url(#g-body)"/><path d="M12 34.5V93M18 34.5V93" stroke="#000" stroke-opacity=".07" stroke-width=".8"/><rect x="6" y="40" width="18" height="6" style="fill:var(--c,#1c1c1e)"/><rect x="6" y="40" width="18" height="6" fill="url(#g-shine)"/></symbol>
+    <symbol id="t-marker" viewBox="0 0 30 92"><path d="M10 25.5l1-13 8.6-4.2.4 17.2z" style="fill:var(--c,#ffd43b)"/><path d="M10 25.5l1-13 8.6-4.2.4 17.2z" fill="url(#g-shine)"/><path d="M6.4 37.5l2.1-13h13l2.1 13z" fill="url(#g-cone)"/><rect x="4.5" y="36.5" width="21" height="56.5" rx="3" fill="url(#g-body)"/><rect x="4.5" y="43" width="21" height="9" style="fill:var(--c,#ffd43b)"/><rect x="4.5" y="43" width="21" height="9" fill="url(#g-shine)"/></symbol>
+    <symbol id="t-eraser" viewBox="0 0 30 92"><rect x="5.5" y="5.5" width="19" height="26" rx="7.5" fill="url(#g-pink)"/><path d="M8.6 10.5q.9-2.4 4-2.6" stroke="#fff" stroke-opacity=".7" stroke-width="1.4" fill="none" stroke-linecap="round"/><rect x="5" y="27" width="20" height="8.5" fill="url(#g-steel)"/><path d="M5 30.3h20M5 32.8h20" stroke="#64676f" stroke-width=".5" opacity=".7"/><rect x="5" y="35" width="20" height="58" rx="2" fill="url(#g-body)"/></symbol>
+    <symbol id="t-lasso" viewBox="0 0 30 92"><ellipse cx="15" cy="10.5" rx="10.3" ry="7.4" fill="none" style="stroke:var(--lasso,#5c5e66)" stroke-width="1.6" stroke-dasharray="3 2.3" stroke-linecap="round"/><path d="M7.5 36.5l5.7-17.3h3.6l5.7 17.3z" fill="url(#g-cone)"/><circle cx="15" cy="18.6" r="1.4" fill="#5c5e66"/><rect x="6.5" y="35.5" width="17" height="57.5" rx="2" fill="url(#g-body)"/><rect x="6.5" y="41.5" width="17" height="5" fill="#8b8d96"/></symbol>
+    <symbol id="t-ruler" viewBox="0 0 30 92"><rect x="6" y="3" width="18" height="91" rx="2.5" fill="url(#g-ruler)" stroke="#a3a8b5" stroke-width=".8"/><path d="M6 9h6M6 13h3.5M6 17h3.5M6 21h3.5M6 25h3.5M6 29h6M6 33h3.5M6 37h3.5M6 41h3.5M6 45h3.5M6 49h6M6 53h3.5M6 57h3.5M6 61h3.5M6 65h3.5M6 69h6M6 73h3.5M6 77h3.5M6 81h3.5M6 85h3.5M6 89h6" stroke="#646a7a" stroke-width=".8"/></symbol>
+    <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-pages" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3.8" y="3.8" width="7" height="7" rx="1.7"/><rect x="13.2" y="3.8" width="7" height="7" rx="1.7"/><rect x="3.8" y="13.2" width="7" height="7" rx="1.7"/><rect x="13.2" y="13.2" width="7" height="7" rx="1.7"/></g></symbol>
+    <symbol id="i-pen" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.2 19.8l1.1-4.4L15.8 4.9a2.2 2.2 0 0 1 3.1 0l.2.2a2.2 2.2 0 0 1 0 3.1L8.6 18.7z"/><path d="M13.9 6.8l3.3 3.3"/><path d="M5.3 15.4l3.3 3.3"/></g></symbol>
+    <symbol id="i-hl" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.6 3.6l5.8 5.8-7.7 7.7-5.8-5.8z"/><path d="M6.9 11.3l5.8 5.8-2.4 2.4H6.2l-1.5-1.5v-4.4z"/><path d="M3 21.2h6.5"/></g></symbol>
+    <symbol id="i-eraser" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 20.2h10.3"/><path d="M5.3 15.3l9-9a2 2 0 0 1 2.8 0l2.6 2.6a2 2 0 0 1 0 2.8l-8.6 8.6H8.2l-2.9-2.9a1.5 1.5 0 0 1 0-2.1z"/><path d="M9.3 11.3l5.3 5.3"/></g></symbol>
+    <symbol id="i-lasso" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M7.3 15.6C4.2 14.6 2.8 12.4 3.6 10c1.1-3.4 5.6-5.4 10.4-4.8 4.6.6 7.3 3.3 6.2 6.2-.9 2.5-4.4 4.1-8.4 4" stroke-dasharray="2.6 2.7"/><path d="M8.4 14.6c-1.9.4-2.9 1.6-2.6 2.8.3 1.3 2.3 1.6 3 .2.4-.8-.1-1.8-1.4-2"/></g></symbol>
+    <symbol id="i-shape" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><circle cx="8.3" cy="8.3" r="4.8"/><path d="M14.2 11.2l6.2 9.6H8z"/></g></symbol>
+    <symbol id="i-text" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 6.5V4.5h14v2"/><path d="M12 4.5v15"/><path d="M9 19.5h6"/></g></symbol>
+    <symbol id="i-tape" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3.5 9l2-1.5 2 1.5 2-1.5 2 1.5 2-1.5 2 1.5 2-1.5 2 1.5v6l-2 1.5-2-1.5-2 1.5-2-1.5-2 1.5-2-1.5-2 1.5-2-1.5z"/></g></symbol>
+    <symbol id="i-laser" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="16.5" cy="7.5" r="2.6" fill="currentColor"/><path d="M3.5 20.5c3-1 4.5-3.5 6-6.5s3-5 5-6"/></g></symbol>
+    <symbol id="i-undo" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 13.5L4 9l4.5-4.5"/><path d="M4.5 9h9.8a5.7 5.7 0 0 1 0 11.4H11"/></g></symbol>
+    <symbol id="i-redo" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15.5 13.5L20 9l-4.5-4.5"/><path d="M19.5 9H9.7a5.7 5.7 0 0 0 0 11.4H13"/></g></symbol>
+    <symbol id="i-insert" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="8.6"/><path d="M12 8v8M8 12h8"/></g></symbol>
+    <symbol id="i-wand" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l10.5-10.5"/><path d="M12.8 7.8l3.4 3.4"/><path d="M17 3v3M15.5 4.5h3M20.5 8v2.5M19.2 9.2h2.6M9.5 3.5v2M8.5 4.5h2"/></g></symbol>
+    <symbol id="i-addpage" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3.2H7.2A2.2 2.2 0 0 0 5 5.4v13.2a2.2 2.2 0 0 0 2.2 2.2h9.6a2.2 2.2 0 0 0 2.2-2.2V8.2z"/><path d="M14 3.2v5h5"/><path d="M12 11.3v6.2M8.9 14.4h6.2"/></g></symbol>
+    <symbol id="i-share" viewBox="0 0 24 24"><path d="M12 3.5v11.5M7.8 7.6L12 3.4l4.2 4.2M7.5 10.5H6.2a1.6 1.6 0 0 0-1.6 1.6v7.3c0 .9.7 1.6 1.6 1.6h11.6c.9 0 1.6-.7 1.6-1.6v-7.3c0-.9-.7-1.6-1.6-1.6h-1.3" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-more" viewBox="0 0 24 24"><g fill="currentColor"><circle cx="5.5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="18.5" cy="12" r="1.9"/></g></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13M10 11v5.5M14 11v5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="8.5" y="8.5" width="11.5" height="11.5" rx="2.2"/><path d="M15.5 8.5V6.2A2.2 2.2 0 0 0 13.3 4H6.2A2.2 2.2 0 0 0 4 6.2v7.1a2.2 2.2 0 0 0 2.2 2.2h2.3"/></g></symbol>
+    <symbol id="i-dup" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8.5" y="8.5" width="11.5" height="11.5" rx="2.2"/><path d="M15.5 8.5V6.2A2.2 2.2 0 0 0 13.3 4H6.2A2.2 2.2 0 0 0 4 6.2v7.1a2.2 2.2 0 0 0 2.2 2.2h2.3"/><path d="M14.2 11.8v4.9M11.8 14.2h4.9"/></g></symbol>
+    <symbol id="i-cut" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="6.5" cy="17.5" r="2.8"/><circle cx="17.5" cy="17.5" r="2.8"/><path d="M8.5 15.5L18 3.5M15.5 15.5L6 3.5"/></g></symbol>
+    <symbol id="i-palette" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3.5a8.5 8.5 0 0 0 0 17c1.3 0 1.9-.8 1.9-1.7 0-1.3-1.1-1.6-1.1-2.7 0-1 .8-1.6 1.8-1.6h2.1a3.8 3.8 0 0 0 3.8-3.8c0-4-3.8-7.2-8.5-7.2z"/></g><g fill="currentColor"><circle cx="7.6" cy="11.3" r="1.3"/><circle cx="10.3" cy="7.6" r="1.3"/><circle cx="14.6" cy="7.7" r="1.3"/></g></symbol>
+    <symbol id="i-gear" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.1"/><path d="M19.4 13.5a7.7 7.7 0 0 0 0-3l2-1.6-2-3.4-2.4.9a7.6 7.6 0 0 0-2.6-1.5L14 2.4h-4l-.4 2.5A7.6 7.6 0 0 0 7 6.4l-2.4-.9-2 3.4 2 1.6a7.7 7.7 0 0 0 0 3l-2 1.6 2 3.4 2.4-.9a7.6 7.6 0 0 0 2.6 1.5l.4 2.5h4l.4-2.5a7.6 7.6 0 0 0 2.6-1.5l2.4.9 2-3.4z"/></g></symbol>
+    <symbol id="i-pdf" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3.2H7.2A2.2 2.2 0 0 0 5 5.4v13.2a2.2 2.2 0 0 0 2.2 2.2h9.6a2.2 2.2 0 0 0 2.2-2.2V8.2z"/><path d="M14 3.2v5h5"/><path d="M12 11v6.5M9.2 14.8L12 17.6l2.8-2.8"/></g></symbol>
+    <symbol id="i-image" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="2.4"/><circle cx="9" cy="9.6" r="1.7"/><path d="M4 17l5.2-4.6 3.6 3.2 2.6-2.2 4.6 4"/></g></symbol>
+    <symbol id="i-camera" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4.5 8h3l1.5-2.5h6L16.5 8h3a1.5 1.5 0 0 1 1.5 1.5v8A1.5 1.5 0 0 1 19.5 19h-15A1.5 1.5 0 0 1 3 17.5v-8A1.5 1.5 0 0 1 4.5 8z"/><circle cx="12" cy="13.2" r="3.4"/></g></symbol>
+    <symbol id="i-sticker" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M20.5 12.5a8.5 8.5 0 1 1-9-9h4l5 5z"/><path d="M15.5 3.5v3a2 2 0 0 0 2 2h3"/><path d="M8.5 14c1.5 1.6 4.5 1.6 6 0" stroke-linecap="round"/></g></symbol>
+    <symbol id="i-note" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4.5 4.5h15v10l-5 5h-10z"/><path d="M14.5 19.5v-5h5"/></g></symbol>
+    <symbol id="i-mic" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="9" y="3.5" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v2.5"/></g></symbol>
+    <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6.5" y="6.5" width="11" height="11" rx="2" fill="currentColor"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><g fill="currentColor"><rect x="6.5" y="5.5" width="4" height="13" rx="1.2"/><rect x="13.5" y="5.5" width="4" height="13" rx="1.2"/></g></symbol>
+    <symbol id="i-ruler" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 15.5L15.5 3 21 8.5 8.5 21z"/><path d="M7 11.5l2 2M9.5 9l1.5 1.5M12 6.5l2 2M14.5 4l1.5 1.5" stroke-linecap="round"/></g></symbol>
+    <symbol id="i-zoom" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="12.5" width="18" height="8" rx="1.8"/><rect x="7" y="4" width="7" height="5" rx="1"/><path d="M10.5 9v3.5"/></g></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2.5 12s3.5-6.5 9.5-6.5S21.5 12 21.5 12s-3.5 6.5-9.5 6.5S2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/></g></symbol>
+    <symbol id="i-timer" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.5v4l2.5 2M9.5 2.5h5M19 6l1.3-1.3"/></g></symbol>
+    <symbol id="i-spark" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M12 3l1.9 5.6L19.5 10.5l-5.6 1.9L12 18l-1.9-5.6L4.5 10.5l5.6-1.9z"/><path d="M18.5 16l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/></g></symbol>
+    <symbol id="i-bookmark" viewBox="0 0 24 24"><path d="M6.5 3.5h11v17L12 16.5l-5.5 4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+    <symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="4.5" cy="6" r="1.4" fill="currentColor"/><circle cx="4.5" cy="12" r="1.4" fill="currentColor"/><circle cx="4.5" cy="18" r="1.4" fill="currentColor"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1.2 1.2"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1.2-1.2"/></g></symbol>
+    <symbol id="i-cards" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="7" width="13" height="13" rx="2"/><path d="M7.5 7V5.5a2 2 0 0 1 2-2H19a2 2 0 0 1 2 2V15a2 2 0 0 1-2 2h-3"/></g></symbol>
+    <symbol id="i-front" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2" fill="currentColor" fill-opacity="0.25"/><path d="M15 6V5a1.5 1.5 0 0 0-1.5-1.5h-8A1.5 1.5 0 0 0 4 5v8a1.5 1.5 0 0 0 1.5 1.5H6"/></g></symbol>
+    <symbol id="i-back2" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="4" y="4" width="11" height="11" rx="2" fill="currentColor" fill-opacity="0.25"/><path d="M9 18v1a1.5 1.5 0 0 0 1.5 1.5h8A1.5 1.5 0 0 0 20 19v-8a1.5 1.5 0 0 0-1.5-1.5H18"/></g></symbol>
+    <symbol id="i-drop" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 5.5l4 4M17 3.5l3.5 3.5-2 2-3.5-3.5z"/><path d="M15.5 8.5L6 18l-2.5 2.5"/></g></symbol>
+    <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3.5 6.5A1.5 1.5 0 0 1 5 5h4.5l2 2.2H19a1.5 1.5 0 0 1 1.5 1.5v9.3A1.5 1.5 0 0 1 19 19.5H5A1.5 1.5 0 0 1 3.5 18z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.8l-5.2 2.8 1-5.8-4.3-4.1 5.9-.8z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></g></symbol>
+    <symbol id="i-merge" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5v4a5 5 0 0 0 5 5h7"/><path d="M15 9l3 3.5-3 3.5"/><path d="M6 20.5v-5"/></g></symbol>
+    <symbol id="i-board" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12.5" rx="1.8"/><path d="M8 20.5l2.5-4M16 20.5l-2.5-4"/><path d="M7 12c1.5-3 3-3 4 0s2.5 3 4.5-1.5"/></g></symbol>
+    <symbol id="i-box" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.8 7.5h16.4v3H3.8z"/><path d="M5.2 10.5v8a1.8 1.8 0 0 0 1.8 1.8h10a1.8 1.8 0 0 0 1.8-1.8v-8"/><path d="M10 14h4"/><path d="M12 3.5v2.2"/></g></symbol>
+    <symbol id="i-restore" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3"/><path d="M4.2 4v4.4h4.4"/><path d="M12 8.2V12l2.6 1.8"/></g></symbol>
+    <symbol id="i-pencil-mark" viewBox="0 0 24 24"><path d="M4.2 19.8l1.1-4.4L15.8 4.9a2.2 2.2 0 0 1 3.1 0l.2.2a2.2 2.2 0 0 1 0 3.1L8.6 18.7z" fill="currentColor"/></symbol>
+    <symbol id="i-paste" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4.5H7.2A2.2 2.2 0 0 0 5 6.7v12.1A2.2 2.2 0 0 0 7.2 21h9.6a2.2 2.2 0 0 0 2.2-2.2V6.7a2.2 2.2 0 0 0-2.2-2.2H15"/><rect x="9" y="3" width="6" height="3.4" rx="1.2"/></g></symbol>
+    <symbol id="i-edit" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 19.5h4l10-10a2.8 2.8 0 0 0-4-4l-10 10z"/><path d="M13 7l4 4"/></g></symbol>
+    <symbol id="i-paper" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3.2" width="14" height="17.6" rx="2.2"/><path d="M8.5 8.5h7M8.5 12h7M8.5 15.5h4.5"/></g></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15.5 15.5L21 21" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+    <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2.5L5 13.5h6l-1 8 8-11h-6z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+    <symbol id="i-aa" viewBox="0 0 24 24"><text x="12" y="17.4" text-anchor="middle" font-size="14.5" font-weight="600" font-family="-apple-system, BlinkMacSystemFont, system-ui, sans-serif" fill="currentColor">Aa</text></symbol>
+    <symbol id="i-calc" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="5" y="2.8" width="14" height="18.4" rx="3.2"/><rect x="8" y="5.8" width="8" height="3.6" rx="1"/></g><g fill="currentColor"><circle cx="9" cy="13" r="1.15"/><circle cx="12" cy="13" r="1.15"/><circle cx="15" cy="13" r="1.15"/><circle cx="9" cy="17" r="1.15"/><circle cx="12" cy="17" r="1.15"/><circle cx="15" cy="17" r="1.15"/></g></symbol>
+    <symbol id="i-history" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3"/><path d="M4.2 4v4.4h4.4"/><path d="M12 8.2V12l2.6 1.8"/></g></symbol>
+    <symbol id="i-addtext" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5H6.6A2.6 2.6 0 0 0 4 7.6v9.8A2.6 2.6 0 0 0 6.6 20h9.8a2.6 2.6 0 0 0 2.6-2.6V13"/><path d="M20 4l-7.5 7.5M12.5 6.6v4.9h4.9"/></g></symbol>
+  </defs>
+</svg>
+
+<!-- Library -->
+<section id="library" class="view">
+  <header class="lib-head">
+    <div class="lib-bar">
+      <button class="glass round-btn crumb" id="libCrumb" aria-label="Back to the folder above" hidden><svg class="ic"><use href="#i-back"/></svg></button>
+      <div class="lib-actions">
+        <label class="search glass"><svg class="ic"><use href="#i-search"/></svg><input type="search" id="libSearch" placeholder="Search" autocomplete="off" enterkeyhint="search" aria-label="Search notebooks"></label>
+        <div class="cap glass">
+          <button class="tb wide" id="btnQuick" title="A fresh page for a quick note"><svg class="ic"><use href="#i-bolt"/></svg><span>Quick note</span></button>
+          <button class="tb" id="btnLibMore" aria-label="More"><svg class="ic"><use href="#i-more"/></svg></button>
+        </div>
+        <button class="btn primary new-btn" id="btnNew"><svg class="ic"><use href="#i-plus"/></svg><span>New</span></button>
+      </div>
+    </div>
+    <h1 id="libTitle" class="large-title">Notebooks</h1>
+  </header>
+  <nav class="chips" id="libChips" aria-label="Show">
+    <button class="chip on" data-filter="all"><svg class="ic"><use href="#i-paper"/></svg><span>All notebooks</span></button>
+    <button class="chip" data-filter="fav"><svg class="ic"><use href="#i-star"/></svg><span>Favourites</span></button>
+    <button class="chip" id="btnStudy"><svg class="ic"><use href="#i-cards"/></svg><span>Study sets</span></button>
+    <button class="chip" data-filter="trash"><svg class="ic"><use href="#i-trash"/></svg><span>Recently deleted</span></button>
+  </nav>
+  <div id="banners" class="banners"></div>
+  <main class="lib-main">
+    <div id="shelf" class="shelf" role="list"></div>
+    <div id="found" class="found"></div>
+    <div id="empty" class="empty" hidden>
+      <svg class="empty-pic" viewBox="0 0 260 180" aria-hidden="true">
+        <g transform="rotate(-6 130 90)">
+          <rect x="62" y="22" width="118" height="148" rx="10" class="pic-page"/>
+          <g class="pic-lines"><path d="M78 58h86M78 78h86M78 98h86M78 118h86M78 138h86"/></g>
+          <path d="M84 70c6-14 12-16 14-8s-6 16 2 14 10-18 16-12-4 14 4 12 8-10 14-8" class="pic-ink"/>
+          <path d="M84 108c10-4 22-4 34 0" class="pic-ink2"/>
+        </g>
+        <g transform="translate(176 40) rotate(38)"><rect width="14" height="104" rx="4" class="pic-pencil"/><path d="M0 104h14l-7 18z" class="pic-tip"/></g>
+      </svg>
+      <h2>Your notebooks will appear here</h2>
+      <p>Make a notebook and write with Apple Pencil, or import a PDF to write on it. Only the Pencil writes: fingers scroll and pinch to zoom.</p>
+      <div class="empty-actions">
+        <button class="btn primary big" id="btnNew2"><svg class="ic"><use href="#i-plus"/></svg>New notebook</button>
+        <button class="btn big" id="btnImport2"><svg class="ic"><use href="#i-pdf"/></svg>Import a PDF</button>
+      </div>
+      <p class="note">Everything stays on this device. Nothing is uploaded.</p>
+    </div>
+  </main>
+  <input type="file" id="pdfFile" accept="application/pdf,.pdf" class="sr" tabindex="-1">
+  <input type="file" id="backupFile" class="sr" tabindex="-1">
+</section>
+
+<!-- Study sets -->
+<section id="studyView" class="view study-view" hidden></section>
+
+<!-- Notebook: the pages fill the screen; the bars float over them. -->
+<section id="editor" class="view" hidden>
+  <div class="ed-main" id="edMain">
+    <div id="viewport" class="viewport">
+      <div id="stage" class="stage">
+        <canvas id="inkCanvas"></canvas>
+        <canvas id="wetCanvas"></canvas>
+      </div>
+    </div>
+    <div class="overlay" id="overlay">
+      <div id="ruler" class="ruler" hidden><canvas></canvas><span class="ruler-angle">0°</span></div>
+      <div id="selBox" class="sel-box" hidden><i class="sel-rot"></i><i class="sel-handle"></i></div>
+      <div id="selBar" class="sel-bar" hidden>
+        <button data-sel="delete"><svg class="ic"><use href="#i-trash"/></svg><span>Delete</span></button>
+        <button data-sel="duplicate"><svg class="ic"><use href="#i-dup"/></svg><span>Duplicate</span></button>
+        <button data-sel="color"><svg class="ic"><use href="#i-palette"/></svg><span>Colour</span></button>
+        <button data-sel="more"><svg class="ic"><use href="#i-more"/></svg><span>More</span></button>
+      </div>
+    </div>
+    <div class="edge-fade top" aria-hidden="true"></div>
+    <div class="edge-fade bottom" aria-hidden="true"></div>
+    <div id="recPill" class="rec-pill" hidden><span class="rec-dot"></span><span class="rec-time">0:00</span><button class="btn">Stop</button></div>
+    <button id="roPill" class="ro-pill" hidden><svg class="ic"><use href="#i-eye"/></svg>Read only · tap to edit</button>
+    <div id="zoomWin" class="zoom-win" hidden>
+      <canvas></canvas>
+      <div class="zw-tools">
+        <button class="tb" data-zw="left" aria-label="Move left"><svg class="ic"><use href="#i-back"/></svg></button>
+        <button class="tb" data-zw="line" aria-label="Next line"><svg class="ic"><use href="#i-undo"/></svg></button>
+        <button class="tb" data-zw="right" aria-label="Move right"><svg class="ic" style="transform:scaleX(-1)"><use href="#i-back"/></svg></button>
+        <button class="tb" data-zw="close" aria-label="Close the zoom window"><svg class="ic"><use href="#i-x"/></svg></button>
+      </div>
+    </div>
+    <div id="player" class="player" hidden>
+      <button class="tb" data-p="play" aria-label="Play or pause"><svg class="ic"><use href="#i-play"/></svg></button>
+      <button class="tb small" data-p="back" aria-label="Back 15 seconds">−15</button>
+      <button class="tb small" data-p="fwd" aria-label="Forward 15 seconds">+15</button>
+      <div class="p-mid"><span class="p-name"></span><input type="range" min="0" max="1" step="0.1" value="0" aria-label="Position"></div>
+      <span class="p-time">0:00</span>
+      <button class="tb small" data-p="rate" aria-label="Speed">1×</button>
+      <button class="tb" data-p="close" aria-label="Close the player"><svg class="ic"><use href="#i-x"/></svg></button>
+    </div>
+    <div id="timer" class="timer" hidden>
+      <span class="t-time">0:00</span>
+      <button class="tb" data-t="go" aria-label="Start or pause"><svg class="ic"><use href="#i-play"/></svg></button>
+      <button class="tb small" data-t="reset" aria-label="Reset">Reset</button>
+      <button class="tb" data-t="mode" aria-label="Stopwatch or countdown"><svg class="ic"><use href="#i-timer"/></svg></button>
+      <button class="tb" data-t="close" aria-label="Close the timer"><svg class="ic"><use href="#i-x"/></svg></button>
+    </div>
+  </div>
+
+  <header class="topbar chrome" id="toolbar">
+    <div class="tb-side left">
+      <div class="cap glass">
+        <button class="tb" id="tbBack" aria-label="Back to notebooks" title="Notebooks"><svg class="ic"><use href="#i-back"/></svg></button>
+        <button class="tb" id="tbPages" aria-label="Pages" title="Pages"><svg class="ic"><use href="#i-pages"/></svg></button>
+      </div>
+    </div>
+    <div class="cap glass tb-center">
+      <button class="tb-title" id="tbTitle" title="Rename"></button>
+      <button id="pagePill" class="page-pill" aria-label="Show all pages" title="All pages">1 / 1</button>
+    </div>
+    <div class="tb-side right">
+      <div class="cap glass">
+        <button class="tb" id="tbUndo" aria-label="Undo" title="Undo (two-finger tap)"><svg class="ic"><use href="#i-undo"/></svg></button>
+        <button class="tb" id="tbRedo" aria-label="Redo" title="Redo (three-finger tap)"><svg class="ic"><use href="#i-redo"/></svg></button>
+      </div>
+      <div class="cap glass">
+        <button class="tb" id="tbInsert" aria-label="Insert" title="Insert photos, stickers, notes, pages, audio"><svg class="ic"><use href="#i-insert"/></svg></button>
+        <button class="tb" id="tbExtras" aria-label="Tools: calculator, ruler, zoom window, tape, laser, timer, AI" title="More tools"><svg class="ic"><use href="#i-wand"/></svg></button>
+        <button class="tb" id="tbMore" aria-label="More" title="More"><svg class="ic"><use href="#i-more"/></svg></button>
+      </div>
+    </div>
+  </header>
+
+  <nav class="tray glass chrome" id="tray" aria-label="Tools">
+    <div class="tools" role="radiogroup" aria-label="Writing tools">
+      <button class="tool ptool" data-tool="pen" data-style="ball" role="radio" aria-label="Pen" title="Pen (P)"><svg class="art"><use href="#t-ball"/></svg></button>
+      <button class="tool ptool" data-tool="pen" data-style="fountain" role="radio" aria-label="Fountain pen" title="Fountain pen"><svg class="art"><use href="#t-fountain"/></svg></button>
+      <button class="tool ptool" data-tool="pen" data-style="brush" role="radio" aria-label="Brush" title="Brush"><svg class="art"><use href="#t-brush"/></svg></button>
+      <button class="tool ptool" data-tool="pen" data-style="pencil" role="radio" aria-label="Pencil" title="Pencil"><svg class="art"><use href="#t-pencil"/></svg></button>
+      <button class="tool ptool" data-tool="hl" role="radio" aria-label="Highlighter" title="Highlighter (H)"><svg class="art"><use href="#t-marker"/></svg></button>
+      <button class="tool ptool" data-tool="eraser" role="radio" aria-label="Eraser" title="Eraser (E)"><svg class="art"><use href="#t-eraser"/></svg></button>
+      <button class="tool ptool" data-tool="lasso" role="radio" aria-label="Lasso: select and move" title="Lasso (L)"><svg class="art"><use href="#t-lasso"/></svg></button>
+      <button class="ptool ruler-tool" id="tbRuler" aria-label="Ruler" aria-pressed="false" title="Ruler (R)"><svg class="art"><use href="#t-ruler"/></svg></button>
+    </div>
+    <span class="tray-sep"></span>
+    <div class="gtools">
+      <button class="tool gtool" data-tool="shape" role="radio" aria-label="Shapes" title="Shapes (S)"><svg class="ic"><use href="#i-shape"/></svg></button>
+      <button class="tool gtool" data-tool="text" role="radio" aria-label="Text" title="Text (T)"><svg class="ic"><use href="#i-aa"/></svg></button>
+      <button class="tool gtool" data-tool="tape" role="radio" aria-label="Tape" title="Tape (K)" hidden><svg class="ic"><use href="#i-tape"/></svg></button>
+      <button class="tool gtool" data-tool="laser" role="radio" aria-label="Laser pointer" title="Laser pointer" hidden><svg class="ic"><use href="#i-laser"/></svg></button>
+    </div>
+    <span class="tray-sep"></span>
+    <div class="opts" id="opts"></div>
+  </nav>
+</section>
+
+<!-- Page overview -->
+<section id="pagesView" class="pages-view" hidden aria-label="Pages">
+  <header class="pv-head">
+    <button class="btn" id="pvDone">Done</button>
+    <h2 id="pvTitle">Pages</h2>
+    <button class="btn" id="pvAdd"><svg class="ic"><use href="#i-plus"/></svg><span>Add page</span></button>
+  </header>
+  <div class="pv-tabs" id="pvTabs" role="tablist">
+    <button class="on" data-tab="pages" role="tab">Pages</button>
+    <button data-tab="bookmarks" role="tab">Bookmarks</button>
+    <button data-tab="outline" role="tab">Outline</button>
+  </div>
+  <p class="pv-hint" id="pvHint">Tap a page to open it. To move a page, touch and hold it, then drag.</p>
+  <div id="pageGrid" class="page-grid"></div>
+</section>
+
+<div id="calc" class="calc" hidden></div>
+<div id="popover" class="popover" hidden></div>
+<div id="scrim" class="scrim" hidden></div>
+<div id="dialog" class="dialog" role="dialog" aria-modal="true" hidden></div>
+<div id="busy" class="busy" hidden><div class="busy-card"><div class="spinner"></div><p id="busyMsg">Working…</p></div></div>
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+<script type="module" src="app.js"></script>
+</body>
+</html>

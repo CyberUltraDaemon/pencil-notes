@@ -1,0 +1,18 @@
+{
+  "id": "./",
+  "name": "Pencil Notes",
+  "short_name": "Pencil Notes",
+  "description": "Handwritten notes for iPad and Apple Pencil: notebooks, writing on PDFs, export to PDF. Works offline.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f4f4f7",
+  "theme_color": "#f4f4f7",
+  "categories": ["productivity", "education", "utilities"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
